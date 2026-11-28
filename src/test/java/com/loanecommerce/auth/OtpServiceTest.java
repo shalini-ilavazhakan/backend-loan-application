@@ -7,8 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.startsWith;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -136,6 +138,7 @@ class OtpServiceTest {
 
     @Test
     void dailyCapPerIdentifier_blocksRequest() {
+        doNothing().when(rateLimiter).hit(anyString(), anyInt(), anyLong());
         doThrow(new TooManyRequestsException("daily cap", 600))
                 .when(rateLimiter).hit(startsWith("otp-req-id-d:"), anyInt(), anyLong());
 

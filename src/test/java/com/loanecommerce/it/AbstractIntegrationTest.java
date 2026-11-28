@@ -25,7 +25,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import org.testcontainers.DockerClientFactory;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -38,20 +38,11 @@ import com.loanecommerce.user.SuperAdminSeeder;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@EnabledIf(value = "com.loanecommerce.it.AbstractIntegrationTest#dockerAvailable",
-        disabledReason = "Docker is not available, so Testcontainers cannot start MongoDB")
+@Testcontainers(disabledWithoutDocker = true)
 public abstract class AbstractIntegrationTest {
 
     protected static final String ADMIN_MOBILE = "9999999999";
     protected static final String ADMIN_EMAIL = "admin@example.com";
-
-    static boolean dockerAvailable() {
-        try {
-            return DockerClientFactory.instance().isDockerAvailable();
-        } catch (Throwable t) {
-            return false;
-        }
-    }
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry r) {
