@@ -11,7 +11,7 @@ import com.loanecommerce.common.util.PhoneUtil;
 
 /** Dev profile only: prints the OTP to the server log instead of sending it. Never active in prod. */
 @Component
-@Profile("dev")
+@Profile({"dev", "local"})
 public class DevOtpSender implements OtpSender {
 
     private static final Logger log = LoggerFactory.getLogger(DevOtpSender.class);

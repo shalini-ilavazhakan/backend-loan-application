@@ -31,7 +31,7 @@ public final class PhoneUtil {
             digits = digits.substring(1);
         }
         if (!TEN_DIGITS.matcher(digits).matches()) {
-            throw new BadRequestException("INVALID_MOBILE", "Enter a valid 10-digit Indian mobile number");
+            throw new BadRequestException("INVALID_MOBILE", digits + " is not a valid Indian mobile number");
         }
         return "+91" + digits;
     }

@@ -19,7 +19,7 @@ public final class TestProps {
                 new AppProperties.Sms("", "", ""),
                 new AppProperties.Email("", ""),
                 new AppProperties.Storage("", "product-images", 5_242_880L),
-                new AppProperties.SuperAdmin("Super Admin", "9999999999", "admin@example.com"));
+                new AppProperties.SuperAdmin("Super Admin", "9188285343", "shalu8122000@gmail.com"));
     }
 
     public static AppProperties withJwtSecret(String secret) {

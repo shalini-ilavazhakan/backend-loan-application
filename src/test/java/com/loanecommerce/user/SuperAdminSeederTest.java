@@ -39,7 +39,7 @@ class SuperAdminSeederTest {
 
     @Test
     void firstStartup_createsActiveSuperAdminWithEveryPermission() {
-        when(repo.findByMobile("+919999999999")).thenReturn(Optional.empty());
+        when(repo.findByMobile("+919188285343")).thenReturn(Optional.empty());
         when(repo.save(any(User.class))).thenAnswer(i -> {
             User u = i.getArgument(0);
             u.setId("sa-1");
@@ -50,8 +50,8 @@ class SuperAdminSeederTest {
 
         ArgumentCaptor<User> saved = ArgumentCaptor.forClass(User.class);
         verify(repo).save(saved.capture());
-        assertEquals("+919999999999", saved.getValue().getMobile());
-        assertEquals("admin@example.com", saved.getValue().getEmail());
+        assertEquals("+919188285343", saved.getValue().getMobile());
+        assertEquals("shalu8122000@gmail.com", saved.getValue().getEmail());
         assertEquals(UserStatus.ACTIVE, saved.getValue().getStatus());
         assertEquals(EnumSet.allOf(Permission.class), saved.getValue().getPermissions());
     }
@@ -61,7 +61,7 @@ class SuperAdminSeederTest {
         User u = new User();
         u.setStatus(UserStatus.ACTIVE);
         u.setPermissions(EnumSet.allOf(Permission.class));
-        when(repo.findByMobile("+919999999999")).thenReturn(Optional.of(u));
+        when(repo.findByMobile("+919188285343")).thenReturn(Optional.of(u));
 
         seeder(TestProps.defaults()).run(null);
 
@@ -73,7 +73,7 @@ class SuperAdminSeederTest {
         User u = new User();
         u.setStatus(UserStatus.BLOCKED);
         u.setPermissions(Set.of(Permission.PRODUCT_VIEW));
-        when(repo.findByMobile("+919999999999")).thenReturn(Optional.of(u));
+        when(repo.findByMobile("+919188285343")).thenReturn(Optional.of(u));
 
         seeder(TestProps.defaults()).run(null);
 

@@ -1,0 +1,15 @@
+spring:
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://127.0.0.1:27017/loan_ecommerce}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:local-only-development-secret-change-before-deploy-32-bytes}
+  super-admin:
+    mobile: ${SUPER_ADMIN_MOBILE:+919188285343}
+
+logging:
+  level:
+    root: INFO
+    com.loanecommerce: DEBUG
