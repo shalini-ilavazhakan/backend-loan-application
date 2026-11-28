@@ -1,0 +1,13 @@
+logging:
+  level:
+    root: WARN
+    com.loanecommerce: INFO
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+
+server:
+  shutdown: graceful

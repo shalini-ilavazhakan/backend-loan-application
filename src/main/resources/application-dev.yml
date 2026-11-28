@@ -1,0 +1,8 @@
+logging:
+  level:
+    root: INFO
+    com.loanecommerce: DEBUG
+
+app:
+  otp:
+    provider: ${OTP_PROVIDER:dev}
