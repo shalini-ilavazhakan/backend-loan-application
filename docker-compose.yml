@@ -1,0 +1,27 @@
+# Local development: a MongoDB plus the API (dev profile, OTPs are printed in the API log).
+#   cp .env.example .env     (only SUPER_ADMIN_MOBILE / JWT_SECRET are needed here)
+#   docker compose up --build
+services:
+  mongo:
+    image: mongo:7.0
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  api:
+    build: .
+    depends_on:
+      - mongo
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      MONGODB_URI: mongodb://mongo:27017/loan_ecommerce
+      JWT_SECRET: ${JWT_SECRET:-local-dev-secret-local-dev-secret-0123456789}
+      SUPER_ADMIN_MOBILE: ${SUPER_ADMIN_MOBILE:-9999999999}
+      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-admin@example.com}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+
+volumes:
+  mongo-data:
