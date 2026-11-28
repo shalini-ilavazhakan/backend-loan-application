@@ -98,6 +98,10 @@ public class UserService {
         return repo.findById(id).orElseThrow(() -> new NotFoundException("User not found"));
     }
 
+    public List<User> findAllById(java.util.Collection<String> ids) {
+        return ids.isEmpty() ? List.of() : repo.findAllById(ids);
+    }
+
     public Optional<User> findById(String id) {
         return repo.findById(id);
     }
