@@ -18,7 +18,7 @@ spring:
 
 server:
   port: ${PORT:8080}
-  forward-headers-strategy: framework
+  forward-headers-strategy: native   # resolves real client IP from X-Forwarded-For behind Azure ingress
   error:
     include-message: never
     include-stacktrace: never
@@ -56,7 +56,7 @@ app:
     daily-cap-per-identifier: 10
     rate-limit-per-identifier-per-hour: 5
     rate-limit-per-ip-per-hour: 30
-    provider: ${OTP_PROVIDER:dev}          # dev | acs-email | sms
+    verify-rate-limit-per-ip-per-hour: 60
   sms:
     api-url: ${SMS_API_URL:}
     api-key: ${SMS_API_KEY:}

@@ -29,7 +29,7 @@ public record AppProperties(
             int dailyCapPerIdentifier,
             int rateLimitPerIdentifierPerHour,
             int rateLimitPerIpPerHour,
-            String provider) {
+            int verifyRateLimitPerIpPerHour) {
     }
 
     public record Sms(String apiUrl, String apiKey, String senderId) {
