@@ -145,6 +145,34 @@ public class UserService {
         return get(id);
     }
 
+    public long countByBranchId(String branchId) {
+        return repo.countByBranchId(branchId);
+    }
+
+    /** ACTIVE users who opted in to the website, in the given branches. Callers must expose only public fields. */
+    public List<User> findPublicAgents(java.util.Collection<String> branchIds) {
+        if (branchIds == null || branchIds.isEmpty()) {
+            return List.of();
+        }
+        Query query = Query.query(Criteria.where("status").is(UserStatus.ACTIVE)
+                .and("agentProfile.showOnWebsite").is(true)
+                .and("branchId").in(branchIds))
+                .with(org.springframework.data.domain.Sort.by("name"));
+        return mongo.find(query, User.class);
+    }
+
+    public User updateAgentProfile(String agentId, String branchId, AgentProfile profile, String actorId) {
+        User u = get(agentId);
+        if (branchId == null || !branchId.equals(u.getBranchId())) {
+            throw new NotFoundException("Agent not found in this branch");
+        }
+        u.setAgentProfile(profile);
+        u.setUpdatedAt(clock.instant());
+        User saved = repo.save(u);
+        audit.log(actorId, "AGENT_PROFILE_UPDATED", "user", agentId, Map.of("branchId", branchId));
+        return saved;
+    }
+
     public void touchLastLogin(String id) {
         mongo.updateFirst(Query.query(Criteria.where("_id").is(id)),
                 new Update().set("lastLoginAt", clock.instant()), User.class);

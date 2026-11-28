@@ -13,4 +13,6 @@ public interface UserRepository extends MongoRepository<User, String> {
     boolean existsByMobile(String mobile);
 
     boolean existsByEmail(String email);
+
+    long countByBranchId(String branchId);
 }
