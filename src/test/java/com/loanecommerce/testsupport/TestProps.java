@@ -16,7 +16,7 @@ public final class TestProps {
                 new AppProperties.Cors(List.of("http://localhost:3000")),
                 new AppProperties.Jwt(SECRET, 30, 7, "loan-ecommerce"),
                 new AppProperties.Otp(6, 5, 5, 30, 10, 5, 30, 60),
-                new AppProperties.Sms("", "", ""),
+                new AppProperties.Sms("2factor", "", "", "", ""),
                 new AppProperties.Email("", ""),
                 new AppProperties.Storage("", "product-images", 5_242_880L),
                 new AppProperties.SuperAdmin("Super Admin", "9188285343", "shalu8122000@gmail.com"));
