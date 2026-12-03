@@ -27,15 +27,15 @@ import com.loanecommerce.product.dto.ProductRequest;
 @Service
 public class ProductService {
 
-    private final ProductRepository repo;
+    private final ProductRepository productRepository;
     private final MongoTemplate mongo;
     private final CategoryService categories;
     private final AuditService audit;
     private final Clock clock;
 
-    public ProductService(ProductRepository repo, MongoTemplate mongo, CategoryService categories,
+    public ProductService(ProductRepository productRepository, MongoTemplate mongo, CategoryService categories,
             AuditService audit, Clock clock) {
-        this.repo = repo;
+        this.productRepository = productRepository;
         this.mongo = mongo;
         this.categories = categories;
         this.audit = audit;
@@ -44,15 +44,15 @@ public class ProductService {
 
     public Product create(ProductRequest req, String actorId) {
         String sku = normalizeSku(req.sku());
-        if (repo.existsBySku(sku)) {
+        if (productRepository.existsBySku(sku)) {
             throw new ConflictException("DUPLICATE_SKU", "A product with this SKU already exists");
         }
         if (!categories.exists(req.categoryId())) {
             throw new BadRequestException("INVALID_CATEGORY", "Category does not exist");
         }
         var now = clock.instant();
-        Product saved = repo.save(new Product(null, sku, req.name().trim(),
-                SlugUtil.unique(req.name(), repo::existsBySlug), blankToNull(req.description()),
+        Product saved = productRepository.save(new Product(null, sku, req.name().trim(),
+                SlugUtil.unique(req.name(), productRepository::existsBySlug), blankToNull(req.description()),
                 req.categoryId(), req.price(), cleanImages(req.images()), cleanSpecs(req.specs()),
                 req.status() == null ? ProductStatus.DRAFT : req.status(), actorId, now, now));
         audit.log(actorId, "PRODUCT_CREATED", "product", saved.id(), Map.of("sku", sku));
@@ -62,14 +62,14 @@ public class ProductService {
     public Product update(String id, ProductRequest req, String actorId) {
         Product current = get(id);
         String sku = normalizeSku(req.sku());
-        if (!sku.equals(current.sku()) && repo.existsBySku(sku)) {
+        if (!sku.equals(current.sku()) && productRepository.existsBySku(sku)) {
             throw new ConflictException("DUPLICATE_SKU", "A product with this SKU already exists");
         }
         if (!req.categoryId().equals(current.categoryId()) && !categories.exists(req.categoryId())) {
             throw new BadRequestException("INVALID_CATEGORY", "Category does not exist");
         }
         // Slug stays stable on rename so public product links keep working.
-        Product saved = repo.save(new Product(id, sku, req.name().trim(), current.slug(),
+        Product saved = productRepository.save(new Product(id, sku, req.name().trim(), current.slug(),
                 blankToNull(req.description()), req.categoryId(), req.price(), cleanImages(req.images()),
                 cleanSpecs(req.specs()), req.status() == null ? current.status() : req.status(),
                 current.createdBy(), current.createdAt(), clock.instant()));
@@ -86,7 +86,7 @@ public class ProductService {
         if (current.status() == ProductStatus.INACTIVE) {
             return current;
         }
-        Product saved = repo.save(new Product(id, current.sku(), current.name(), current.slug(),
+        Product saved = productRepository.save(new Product(id, current.sku(), current.name(), current.slug(),
                 current.description(), current.categoryId(), current.price(), current.images(), current.specs(),
                 ProductStatus.INACTIVE, current.createdBy(), current.createdAt(), clock.instant()));
         audit.log(actorId, "PRODUCT_DEACTIVATED", "product", id, Map.of("sku", current.sku()));
@@ -94,11 +94,11 @@ public class ProductService {
     }
 
     public Product get(String id) {
-        return repo.findById(id).orElseThrow(() -> new NotFoundException("Product not found"));
+        return productRepository.findById(id).orElseThrow(() -> new NotFoundException("Product not found"));
     }
 
     public Product getActiveBySlug(String slug) {
-        return repo.findBySlugAndStatus(slug, ProductStatus.ACTIVE)
+        return productRepository.findBySlugAndStatus(slug, ProductStatus.ACTIVE)
                 .orElseThrow(() -> new NotFoundException("Product not found"));
     }
 
@@ -129,7 +129,7 @@ public class ProductService {
 
     /** Live products by id, for the cart and order modules (phase 4). */
     public List<Product> findAllById(Iterable<String> ids) {
-        return repo.findAllById(ids);
+        return productRepository.findAllById(ids);
     }
 
     private void addTextFilter(List<Criteria> filters, String q) {
@@ -144,7 +144,8 @@ public class ProductService {
     }
 
     private Page<Product> run(List<Criteria> filters, Pageable pageable) {
-        Query base = new Query(new Criteria().andOperator(filters));
+        // Mongo rejects an empty $and, so an unfiltered admin listing must use a plain query.
+        Query base = filters.isEmpty() ? new Query() : new Query(new Criteria().andOperator(filters));
         long total = mongo.count(Query.of(base).limit(-1).skip(-1), Product.class);
         List<Product> content = mongo.find(Query.of(base).with(pageable), Product.class);
         return PageableExecutionUtils.getPage(content, pageable, () -> total);
