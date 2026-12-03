@@ -92,6 +92,7 @@ Swagger UI lists every request and response. Errors always look like
 | Orders | `POST /api/orders`, `GET /api/orders` (status, from, to), `GET /{id}`, `POST /{id}/approve`, `POST /{id}/reject` | `ORDER_CREATE`, `ORDER_VIEW_OWN` or `ORDER_VIEW_ALL`, `ORDER_APPROVE` |
 | Dashboard | `GET /api/dashboard/summary`, `/orders-by-month?months=12` | `DASHBOARD_VIEW` |
 | Audit | `GET /api/admin/audit-logs` (entity, entityId, actorId) | `USER_MANAGE` |
+| Site settings | `GET /api/public/settings` → `{theme}` (public); `GET /api/admin/settings`, `PUT /api/admin/settings/theme` `{theme: TRUST_BLUE \| SUNRISE \| FRESH_GREEN \| PREMIUM_GOLD}` | public / `USER_MANAGE` |
 | Health | `GET /actuator/health` | public |
 
 Order flow: agent creates/searches a customer → fills the cart and sets the customer → `POST /api/orders`
