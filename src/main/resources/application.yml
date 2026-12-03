@@ -1,6 +1,10 @@
 spring:
   application:
     name: loan-ecommerce-backend
+  config:
+    # Local runs: read KEY=VALUE pairs from ./.env (git-ignored) so SMS_API_KEY etc. work without exporting them.
+    # Ignored when the file does not exist (Docker / Azure use real environment variables).
+    import: optional:file:.env[.properties]
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:local}
   data:

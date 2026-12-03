@@ -11,7 +11,7 @@ import com.loanecommerce.auth.sender.OtpSender;
 
 /**
  * Sends OTPs off the request thread, so the API response time is the same whether or not the account exists.
- * Failures are logged (class only, never the OTP or destination) and never surfaced to the caller.
+ * Failures are logged (never the OTP or destination) and never surfaced to the caller.
  */
 @Component
 public class OtpDelivery {
@@ -32,6 +32,10 @@ public class OtpDelivery {
                     .findFirst()
                     .orElseThrow(() -> new IllegalStateException("No OtpSender configured for " + channel));
             sender.send(channel, destination, otp);
+        } catch (IllegalStateException e) {
+            // Our senders build these messages without the OTP, API key or destination (e.g. "2Factor rejected
+            // the OTP SMS: Invalid Template Name"), so the reason is safe to log.
+            log.error("OTP delivery failed via {}: {}", channel, e.getMessage());
         } catch (Exception e) {
             log.error("OTP delivery failed via {} ({})", channel, e.getClass().getSimpleName());
         }
