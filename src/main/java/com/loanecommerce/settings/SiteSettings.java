@@ -10,12 +10,21 @@ import org.springframework.data.mongodb.core.mapping.Document;
 public record SiteSettings(
         @Id String id,
         SiteTheme theme,
+        MenuStyle menuStyle,
         String updatedBy,
         Instant updatedAt) {
 
     public static final String ID = "site";
 
     public static SiteSettings defaults() {
-        return new SiteSettings(ID, SiteTheme.TRUST_BLUE, null, null);
+        return new SiteSettings(ID, SiteTheme.TRUST_BLUE, MenuStyle.PLAIN, null, null);
+    }
+
+    /** Fills values missing from documents saved before a field existed. */
+    SiteSettings withDefaults() {
+        return new SiteSettings(ID,
+                theme == null ? SiteTheme.TRUST_BLUE : theme,
+                menuStyle == null ? MenuStyle.PLAIN : menuStyle,
+                updatedBy, updatedAt);
     }
 }

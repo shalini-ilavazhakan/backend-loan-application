@@ -46,6 +46,7 @@ class SiteSettingsServiceTest {
         SiteSettings s = service.get();
 
         assertEquals(SiteTheme.TRUST_BLUE, s.theme());
+        assertEquals(MenuStyle.PLAIN, s.menuStyle());
         assertNull(s.updatedBy());
     }
 
@@ -56,7 +57,7 @@ class SiteSettingsServiceTest {
 
         SiteSettings saved = service.updateTheme(SiteTheme.FRESH_GREEN, "admin-1");
 
-        assertEquals(new SiteSettings("site", SiteTheme.FRESH_GREEN, "admin-1", NOW), saved);
+        assertEquals(new SiteSettings("site", SiteTheme.FRESH_GREEN, MenuStyle.PLAIN, "admin-1", NOW), saved);
         verify(audit).log(eq("admin-1"), eq("SITE_THEME_CHANGED"), eq("site_settings"), eq("site"),
                 eq(Map.of("from", "TRUST_BLUE", "to", "FRESH_GREEN")));
     }
@@ -64,6 +65,34 @@ class SiteSettingsServiceTest {
     @Test
     void updateTheme_rejectsNull() {
         assertThrows(BadRequestException.class, () -> service.updateTheme(null, "admin-1"));
+        verify(repo, never()).save(any());
+    }
+
+    @Test
+    void updateMenuStyle_keepsThemeAndAudits() {
+        when(repo.findById(SiteSettings.ID)).thenReturn(Optional.of(
+                new SiteSettings("site", SiteTheme.SUNRISE, MenuStyle.PLAIN, "admin-0", NOW)));
+        when(repo.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        SiteSettings saved = service.updateMenuStyle(MenuStyle.BOLD, "admin-1");
+
+        assertEquals(new SiteSettings("site", SiteTheme.SUNRISE, MenuStyle.BOLD, "admin-1", NOW), saved);
+        verify(audit).log(eq("admin-1"), eq("SITE_MENU_STYLE_CHANGED"), eq("site_settings"), eq("site"),
+                eq(Map.of("from", "PLAIN", "to", "BOLD")));
+    }
+
+    @Test
+    void get_fillsMenuStyleForOlderDocuments() {
+        when(repo.findById(SiteSettings.ID)).thenReturn(Optional.of(
+                new SiteSettings("site", SiteTheme.FRESH_GREEN, null, "admin-0", NOW)));
+
+        assertEquals(MenuStyle.PLAIN, service.get().menuStyle());
+        assertEquals(SiteTheme.FRESH_GREEN, service.get().theme());
+    }
+
+    @Test
+    void updateMenuStyle_rejectsNull() {
+        assertThrows(BadRequestException.class, () -> service.updateMenuStyle(null, "admin-1"));
         verify(repo, never()).save(any());
     }
 }

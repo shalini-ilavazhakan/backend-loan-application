@@ -24,17 +24,30 @@ public class SiteSettingsService {
 
     /** Current settings; defaults (Trust blue) until a super admin saves a choice. */
     public SiteSettings get() {
-        return repo.findById(SiteSettings.ID).orElseGet(SiteSettings::defaults);
+        return repo.findById(SiteSettings.ID).map(SiteSettings::withDefaults).orElseGet(SiteSettings::defaults);
     }
 
     public SiteSettings updateTheme(SiteTheme theme, String actorId) {
         if (theme == null) {
             throw new BadRequestException("A theme is required");
         }
-        SiteTheme previous = get().theme();
-        SiteSettings saved = repo.save(new SiteSettings(SiteSettings.ID, theme, actorId, Instant.now(clock)));
+        SiteSettings current = get();
+        SiteSettings saved = repo.save(
+                new SiteSettings(SiteSettings.ID, theme, current.menuStyle(), actorId, Instant.now(clock)));
         audit.log(actorId, "SITE_THEME_CHANGED", "site_settings", SiteSettings.ID,
-                Map.of("from", previous.name(), "to", theme.name()));
+                Map.of("from", current.theme().name(), "to", theme.name()));
+        return saved;
+    }
+
+    public SiteSettings updateMenuStyle(MenuStyle menuStyle, String actorId) {
+        if (menuStyle == null) {
+            throw new BadRequestException("A menu style is required");
+        }
+        SiteSettings current = get();
+        SiteSettings saved = repo.save(
+                new SiteSettings(SiteSettings.ID, current.theme(), menuStyle, actorId, Instant.now(clock)));
+        audit.log(actorId, "SITE_MENU_STYLE_CHANGED", "site_settings", SiteSettings.ID,
+                Map.of("from", current.menuStyle().name(), "to", menuStyle.name()));
         return saved;
     }
 }

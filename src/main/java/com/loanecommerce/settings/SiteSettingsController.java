@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.loanecommerce.common.security.SecurityUtils;
 import com.loanecommerce.settings.dto.PublicSiteSettingsResponse;
 import com.loanecommerce.settings.dto.SiteSettingsResponse;
+import com.loanecommerce.settings.dto.UpdateMenuStyleRequest;
 import com.loanecommerce.settings.dto.UpdateThemeRequest;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -44,5 +45,11 @@ public class SiteSettingsController {
     @PreAuthorize("hasAuthority('USER_MANAGE')")
     public SiteSettingsResponse updateTheme(@Valid @RequestBody UpdateThemeRequest req) {
         return SiteSettingsResponse.from(settings.updateTheme(req.theme(), SecurityUtils.currentUserId()));
+    }
+
+    @PutMapping("/api/admin/settings/menu-style")
+    @PreAuthorize("hasAuthority('USER_MANAGE')")
+    public SiteSettingsResponse updateMenuStyle(@Valid @RequestBody UpdateMenuStyleRequest req) {
+        return SiteSettingsResponse.from(settings.updateMenuStyle(req.menuStyle(), SecurityUtils.currentUserId()));
     }
 }
