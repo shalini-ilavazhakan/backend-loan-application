@@ -32,7 +32,16 @@ public record AppProperties(
             int verifyRateLimitPerIpPerHour) {
     }
 
-    public record Sms(String apiUrl, String apiKey, String senderId) {
+    /**
+     * SMS OTP settings.
+     *
+     * @param provider     "2factor" (default) or "generic"
+     * @param apiUrl       provider base URL; blank means the provider default (2Factor: https://2factor.in/API/V1)
+     * @param apiKey       provider API key (secret)
+     * @param senderId     sender ID / header, used by the generic provider
+     * @param templateName 2Factor OTP template name (must match the DLT-approved template)
+     */
+    public record Sms(String provider, String apiUrl, String apiKey, String senderId, String templateName) {
     }
 
     public record Email(String acsConnectionString, String senderAddress) {

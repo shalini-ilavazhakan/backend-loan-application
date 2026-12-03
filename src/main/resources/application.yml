@@ -58,7 +58,9 @@ app:
     rate-limit-per-ip-per-hour: 30
     verify-rate-limit-per-ip-per-hour: 60
   sms:
-    api-url: ${SMS_API_URL:}
+    provider: ${SMS_PROVIDER:2factor}          # 2factor | generic
+    template-name: ${SMS_TEMPLATE_NAME:}       # 2Factor OTP template name, e.g. SuryaUdhayamLogin
+    api-url: ${SMS_API_URL:}                   # blank = provider default
     api-key: ${SMS_API_KEY:}
     sender-id: ${SMS_SENDER_ID:}
   email:

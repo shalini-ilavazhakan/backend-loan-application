@@ -55,7 +55,8 @@ Nothing secret is hard-coded. `.env.example` lists everything.
 | `SUPER_ADMIN_NAME`, `SUPER_ADMIN_EMAIL` | no | Super admin name and optional email login |
 | `CORS_ALLOWED_ORIGINS` | no | Comma-separated Next.js origins (default `http://localhost:3000`) |
 | `ACS_CONNECTION_STRING`, `ACS_SENDER_ADDRESS` | prod | Azure Communication Services email |
-| `SMS_API_URL`, `SMS_API_KEY`, `SMS_SENDER_ID` | prod | SMS provider (see "SMS provider" below) |
+| `SMS_PROVIDER`, `SMS_API_KEY`, `SMS_TEMPLATE_NAME` | prod | SMS OTP via 2Factor (see "SMS provider" below) |
+| `SMS_API_URL`, `SMS_SENDER_ID` | prod | Optional: override the 2Factor URL, or settings for `SMS_PROVIDER=generic` |
 | `AZURE_BLOB_CONNECTION_STRING`, `AZURE_BLOB_CONTAINER` | for image upload | Azure Blob Storage |
 | `SWAGGER_ENABLED` | no | Swagger UI; on in dev, off by default in prod |
 | `PORT` | no | Default 8080 |
@@ -111,9 +112,32 @@ Order flow: agent creates/searches a customer → fills the cart and sets the cu
 
 ## SMS provider
 
-`SmsOtpSender` is provider-agnostic: it POSTs `{to, from, message}` as JSON to `SMS_API_URL` with
-`Authorization: Bearer SMS_API_KEY`. Most Indian providers need a different payload and DLT-approved templates, so
-adapt the single `send` method in `auth/sender/SmsOtpSender.java` to your provider.
+SMS OTPs go through **[2Factor.in](https://2factor.in)** by default (`SMS_PROVIDER=2factor`).
+The backend generates the OTP and calls:
+
+```
+POST https://2factor.in/API/V1/{SMS_API_KEY}/SMS/{10-digit mobile}/{otp}/{SMS_TEMPLATE_NAME}
+```
+
+2Factor puts the OTP into the template in place of `XXXX`. Current template (`SuryaUdhayamLogin`, sender `SURYAU`):
+
+```
+XXXX is your OTP to sign in to Surya Udhayam Store. It is valid for 5 minutes. Do not share it with anyone. - Surya Udhayam Store
+```
+
+| Variable | Example | Notes |
+|---|---|---|
+| `SMS_PROVIDER` | `2factor` | default; `generic` keeps the old JSON `{to, from, message}` sender |
+| `SMS_API_KEY` | *(secret)* | 2Factor dashboard → API key. Store as a Container Apps secret. |
+| `SMS_TEMPLATE_NAME` | `SuryaUdhayamLogin` | must match the template name in 2Factor exactly |
+| `SMS_API_URL` | *(blank)* | blank = `https://2factor.in/API/V1` |
+
+- Keep the template's "5 minutes" in step with `app.otp.ttl-minutes`.
+- For production in India the sender ID and template must be **DLT-registered**. Until then, a 2Factor trial sends
+  only to your own verified numbers and may use 2Factor's test sender.
+- The request URL contains the API key and the OTP, so it is never logged. Failures are logged with 2Factor's reason
+  only (e.g. `Invalid Template Name`).
+- Email OTP (Azure Communication Services) needs no DLT and works as the fallback login method.
 
 ## Tests
 
