@@ -133,6 +133,11 @@ XXXX is your OTP to sign in to Surya Udhayam Store. It is valid for 5 minutes. D
 | `SMS_TEMPLATE_NAME` | `SuryaUdhayamLogin` | must match the template name in 2Factor exactly |
 | `SMS_API_URL` | *(blank)* | blank = `https://2factor.in/API/V1` |
 
+- **Test real SMS on your laptop:** in your local `.env` (git-ignored, read automatically from the folder you start
+  the app in) set `SPRING_PROFILES_ACTIVE=local,sms`, `SMS_API_KEY=...`, `SMS_TEMPLATE_NAME=SuryaUdhayamLogin`, then
+  restart. SMS OTPs go through 2Factor; email OTPs are still printed in the console. With plain `local` or `dev`,
+  every OTP is only printed in the console (`[DEV ONLY]` line) and no SMS is sent.
+- Don't put quotes around values in `.env`.
 - Keep the template's "5 minutes" in step with `app.otp.ttl-minutes`.
 - For production in India the sender ID and template must be **DLT-registered**. Until then, a 2Factor trial sends
   only to your own verified numbers and may use 2Factor's test sender.

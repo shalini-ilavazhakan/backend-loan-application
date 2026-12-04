@@ -8,6 +8,8 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -35,9 +37,14 @@ import com.loanecommerce.common.config.AppProperties;
  *
  * The 2Factor request URL contains the API key and the OTP, so neither the URL nor the mobile number is ever logged
  * or put into an exception message.
+ *
+ * <p>Active in {@code prod}, or in any profile when the extra {@code sms} profile is added (for example
+ * {@code SPRING_PROFILES_ACTIVE=local,sms} to test real SMS on a laptop). It takes precedence over
+ * {@link DevOtpSender}, which then only handles email OTPs.
  */
 @Component
-@Profile("prod")
+@Profile("prod | sms")
+@Order(Ordered.HIGHEST_PRECEDENCE)
 public class SmsOtpSender implements OtpSender {
 
     static final String TWO_FACTOR_DEFAULT_URL = "https://2factor.in/API/V1";
